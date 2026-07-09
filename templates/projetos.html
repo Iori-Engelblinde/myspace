@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Projetos — Meu Site{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 72px;">
+  <a href="{{ url_for('index') }}#projetos" class="back-link">← Voltar ao início</a>
+  <span class="section-label">Projetos</span>
+  <h2>Todos os trabalhos</h2>
+  <p>Passe o mouse sobre um projeto para ver a interação. Clique para abrir.</p>
+
+  <div class="cards grid-cards">
+    {% for p in projects %}
+    <a class="card tilt" href="{{ url_for('project', slug=p.slug) }}" style="--card-accent: {{ p.accent }}">
+      <span class="card-num">{{ p.num }}</span>
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.summary }}</p>
+      <span class="card-go">Ver projeto →</span>
+    </a>
+    {% endfor %}
+
+    {% if user and user.isAdmin %}
+    <a class="card card-new tilt" href="{{ url_for('projeto_novo') }}">
+      <span class="card-plus">+</span>
+      <h3>Novo projeto</h3>
+      <p>Crie uma página de projeto no mesmo estilo, com letra flutuante, cor e tags.</p>
+      <span class="card-go">Criar →</span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

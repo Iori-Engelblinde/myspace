@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar projeto' if edit else 'Novo projeto' }} — {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 72px; max-width: 820px;">
+  <a href="{{ url_for('projetos') }}" class="back-link">← Voltar aos projetos</a>
+  <span class="section-label">{{ 'Editar' if edit else 'Criar' }}</span>
+  <h2>{{ 'Editar projeto' if edit else 'Novo projeto' }}</h2>
+  <p>Preencha os detalhes. A página será gerada no mesmo estilo dos projetos existentes.</p>
+
+  {% if error %}<p class="composer-error" style="margin-left:0">{{ error }}</p>{% endif %}
+
+  <form class="project-form" method="POST" action="{{ action }}">
+
+    <div class="pf-grid">
+      <div class="pf-field pf-col-2">
+        <label for="pf-title">Título *</label>
+        <input type="text" id="pf-title" name="title" maxlength="80" required
+               value="{{ p.title|default('') }}" placeholder="Ex.: Aurora">
+      </div>
+      <div class="pf-field pf-col-2">
+        <label for="pf-tagline">Subtítulo</label>
+        <input type="text" id="pf-tagline" name="tagline"
+               value="{{ p.tagline|default('') }}" placeholder="Ex.: Painel de dados em tempo real">
+      </div>
+      <div class="pf-field">
+        <label for="pf-year">Ano</label>
+        <input type="text" id="pf-year" name="year" maxlength="12"
+               value="{{ p.year|default('') }}" placeholder="2026">
+      </div>
+      <div class="pf-field">
+        <label for="pf-role">Papel</label>
+        <input type="text" id="pf-role" name="role"
+               value="{{ p.role|default('') }}" placeholder="Full-stack">
+      </div>
+    </div>
+
+    <div class="pf-field">
+      <label for="pf-summary">Resumo (destaque de abertura)</label>
+      <textarea id="pf-summary" name="summary" rows="2"
+                placeholder="Uma ou duas frases resumindo o projeto.">{{ p.summary|default('') }}</textarea>
+    </div>
+
+    <div class="pf-field">
+      <label for="pf-body">Texto do projeto</label>
+      <textarea id="pf-body" name="body" rows="7"
+                placeholder="Fale sobre o projeto. Deixe uma linha em branco entre parágrafos.">{{ p.body|default('') }}</textarea>
+    </div>
+
+    <!-- LETRA FLUTUANTE -->
+    <div class="pf-field">
+      <label>Letra flutuante <span class="pf-hint">(opcional — 1 a 3 letras, estilo tabela periódica)</span></label>
+      <div class="pf-letters">
+        <input type="text" id="pf-letters" name="letters" maxlength="3"
+               value="{{ p.letters|default('') }}" placeholder="Ex.: Au" autocomplete="off">
+        <div class="letter-preview" id="letter-preview" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- COR -->
+    <div class="pf-field">
+      <label>Cor de destaque <span class="pf-hint">(aleatória — escolha entre ~200)</span></label>
+      <div class="color-head">
+        <span class="color-chip" id="color-chip"></span>
+        <span class="color-hex" id="color-hex"></span>
+        <button type="button" class="pf-mini" id="color-random">Sortear</button>
+      </div>
+      <div class="color-swatches" id="color-swatches"></div>
+      <input type="hidden" name="accent" id="accent-input" value="{{ p.accent|default('') }}">
+    </div>
+
+    <!-- TAGS -->
+    <div class="pf-field">
+      <label>Tags <span class="pf-hint">(marque as existentes e/ou adicione novas)</span></label>
+      {% if tags %}
+      <div class="tag-options">
+        {% for t in tags %}
+        <label class="tag-check">
+          <input type="checkbox" name="tags" value="{{ t }}" {% if p.tech and t in p.tech %}checked{% endif %}>
+          <span>{{ t }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <input type="text" id="pf-custom-tags" name="custom_tags"
+             value="{{ p.custom_tags|default('') }}"
+             placeholder="Novas tags separadas por vírgula (ex.: Rust, WebGL)">
+    </div>
+
+    <div class="pf-actions">
+      <a href="{{ url_for('projetos') }}" class="btn-outline" style="border-color: var(--border)">Cancelar</a>
+      <button type="submit" class="btn-post">{{ 'Salvar alterações' if edit else 'Criar projeto' }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

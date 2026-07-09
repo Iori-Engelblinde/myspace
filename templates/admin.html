@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Painel admin — {{ settings.site_name }}{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 72px; max-width: 860px;">
+  <a href="{{ url_for('index') }}" class="back-link">← Voltar ao site</a>
+  <span class="section-label">Superadmin</span>
+  <h2>Painel de administração</h2>
+  <p>Edite os textos e a aparência do site. As mudanças valem para todos os visitantes.</p>
+
+  <form class="project-form" method="POST" action="{{ url_for('admin') }}">
+
+    <h3 class="admin-h">Identidade</h3>
+    <div class="pf-grid">
+      <div class="pf-field pf-col-2">
+        <label for="s-site_name">Nome do site</label>
+        <input type="text" id="s-site_name" name="site_name" value="{{ settings.site_name }}">
+      </div>
+    </div>
+
+    <h3 class="admin-h">Hero (topo da home)</h3>
+    <div class="pf-grid">
+      <div class="pf-field pf-col-2">
+        <label>Rótulo (linha pequena)</label>
+        <input type="text" name="hero_label" value="{{ settings.hero_label }}">
+      </div>
+      <div class="pf-field">
+        <label>Título — 1ª linha</label>
+        <input type="text" name="hero_title" value="{{ settings.hero_title }}">
+      </div>
+      <div class="pf-field">
+        <label>Título — 2ª linha (itálico)</label>
+        <input type="text" name="hero_em" value="{{ settings.hero_em }}">
+      </div>
+      <div class="pf-field pf-col-2">
+        <label>Descrição</label>
+        <textarea name="hero_desc" rows="2">{{ settings.hero_desc }}</textarea>
+      </div>
+    </div>
+
+    <h3 class="admin-h">Seções</h3>
+    <div class="pf-grid">
+      <div class="pf-field"><label>Título — Sobre</label><input type="text" name="about_title" value="{{ settings.about_title }}"></div>
+      <div class="pf-field"><label>Título — Projetos</label><input type="text" name="projects_title" value="{{ settings.projects_title }}"></div>
+      <div class="pf-field pf-col-2"><label>Texto — Sobre</label><textarea name="about_text" rows="3">{{ settings.about_text }}</textarea></div>
+      <div class="pf-field"><label>Título — Feed</label><input type="text" name="feed_title" value="{{ settings.feed_title }}"></div>
+      <div class="pf-field"><label>Subtítulo — Feed</label><input type="text" name="feed_sub" value="{{ settings.feed_sub }}"></div>
+    </div>
+
+    <h3 class="admin-h">Contato</h3>
+    <div class="pf-grid">
+      <div class="pf-field"><label>Título</label><input type="text" name="contact_title" value="{{ settings.contact_title }}"></div>
+      <div class="pf-field"><label>E-mail de contato</label><input type="text" name="contact_email" value="{{ settings.contact_email }}"></div>
+      <div class="pf-field pf-col-2"><label>Texto</label><textarea name="contact_text" rows="2">{{ settings.contact_text }}</textarea></div>
+    </div>
+
+    <h3 class="admin-h">Rodapé</h3>
+    <div class="pf-grid">
+      <div class="pf-field"><label>Esquerda</label><input type="text" name="footer_left" value="{{ settings.footer_left }}"></div>
+      <div class="pf-field"><label>Direita</label><input type="text" name="footer_right" value="{{ settings.footer_right }}"></div>
+    </div>
+
+    <h3 class="admin-h">Aparência</h3>
+    <div class="pf-grid">
+      <div class="pf-field">
+        <label>Posição do botão de tema</label>
+        <select name="toggle_position">
+          {% for opt, lbl in [('top-left','Superior esquerdo'),('top-right','Superior direito'),('bottom-left','Inferior esquerdo'),('bottom-right','Inferior direito')] %}
+          <option value="{{ opt }}" {{ 'selected' if settings.toggle_position == opt }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="pf-field">
+        <label>Animação dos botões</label>
+        <select name="btn_hover">
+          {% for opt, lbl in [('fill','Preenche (preto→cor)'),('follow','Preenche + segue o cursor'),('none','Nenhuma')] %}
+          <option value="{{ opt }}" {{ 'selected' if settings.btn_hover == opt }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="pf-field">
+        <label>Animações do site</label>
+        <select name="animations">
+          <option value="on"  {{ 'selected' if settings.animations == 'on' }}>Ligadas</option>
+          <option value="off" {{ 'selected' if settings.animations == 'off' }}>Desligadas</option>
+        </select>
+      </div>
+      <div class="pf-field">
+        <label>Ordem das seções <span class="pf-hint">(separe por vírgula)</span></label>
+        <input type="text" name="section_order" value="{{ settings.section_order }}"
+               placeholder="sobre,projetos,feed,contato">
+      </div>
+      <div class="pf-field">
+        <label>Cor de acento — tema escuro</label>
+        <input type="color" class="pf-color" name="accent_dark" value="{{ settings.accent_dark }}">
+      </div>
+      <div class="pf-field">
+        <label>Cor de acento — tema claro</label>
+        <input type="color" class="pf-color" name="accent_light" value="{{ settings.accent_light }}">
+      </div>
+    </div>
+
+    <div class="pf-actions">
+      <button type="submit" class="btn-post">Salvar alterações</button>
+    </div>
+  </form>
+
+  <!-- ── gestão de projetos ── -->
+  <h3 class="admin-h" style="margin-top:48px">Projetos</h3>
+  <div class="admin-projects">
+    {% for p in projects %}
+    <div class="ap-row">
+      <span class="ap-num" style="color: {{ p.accent }}">{{ p.num }}</span>
+      <a class="ap-title" href="{{ url_for('project', slug=p.slug) }}">{{ p.title }}</a>
+      <div class="ap-actions">
+        <a class="btn-outline btn-sm" href="{{ url_for('projeto_editar', slug=p.slug) }}">Editar</a>
+        <form method="POST" action="{{ url_for('projeto_apagar', slug=p.slug) }}"
+              onsubmit="return confirm('Apagar “{{ p.title }}”?')">
+          <button type="submit" class="btn-danger btn-sm">Apagar</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div style="margin-top:20px">
+    <a href="{{ url_for('projeto_novo') }}" class="btn-post" style="text-decoration:none">+ Novo projeto</a>
+  </div>
+</section>
+{% endblock %}

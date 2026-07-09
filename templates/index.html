@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ settings.site_name }} — Início{% endblock %}
+
+{% block content %}
+<!-- ══ HERO ══════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-rule"></div>
+  <p class="hero-label">{{ settings.hero_label }}</p>
+  <h2>{{ settings.hero_title }}<br><em>{{ settings.hero_em }}</em></h2>
+  <p>{{ settings.hero_desc }}</p>
+  <a href="#sobre" class="btn" data-magnetic>Saiba mais</a>
+</section>
+<div class="divider"></div>
+
+{% for sec in settings.section_order.split(',') %}
+  {% set sec = sec.strip() %}
+  {% set n = '%02d'|format(loop.index) %}
+
+  {% if sec == 'sobre' %}
+  <section id="sobre" class="section reveal">
+    <span class="section-label">{{ n }} — Sobre</span>
+    <h2>{{ settings.about_title }}</h2>
+    <p>{{ settings.about_text }}</p>
+  </section>
+  <div class="divider"></div>
+
+  {% elif sec == 'projetos' %}
+  <section id="projetos" class="section reveal">
+    <span class="section-label">{{ n }} — Projetos</span>
+    <h2>{{ settings.projects_title }}</h2>
+    <div class="carousel" id="proj-carousel">
+      <button class="carousel-btn prev" id="carousel-prev" aria-label="Projetos anteriores">‹</button>
+      <div class="carousel-viewport" id="carousel-viewport">
+        <div class="carousel-track" id="carousel-track">
+          {% for p in projects %}
+          <a class="card tilt carousel-card" href="{{ url_for('project', slug=p.slug) }}" style="--card-accent: {{ p.accent }}">
+            <span class="card-num">{{ p.num }}</span>
+            <h3>{{ p.title }}</h3>
+            <p>{{ p.summary }}</p>
+            <span class="card-go">Ver projeto →</span>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="carousel-btn next" id="carousel-next" aria-label="Próximos projetos">›</button>
+    </div>
+    <div class="projetos-cta">
+      <a href="{{ url_for('projetos') }}" class="btn-outline" data-magnetic>Ver todos os projetos</a>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  {% elif sec == 'feed' %}
+  <section id="feed">
+    <div id="feed-inner" class="reveal">
+      <span class="section-label">{{ n }} — Feed</span>
+      <h2 class="feed-head-title">{{ settings.feed_title }}</h2>
+      <p class="feed-head-sub">{{ settings.feed_sub }}</p>
+
+      <div class="feed-locked" id="feed-locked">
+        <p>Faça login para publicar, curtir e responder.</p>
+        <button class="btn-outline" id="btn-feed-login" data-magnetic>Entrar / Cadastrar</button>
+      </div>
+
+      <div class="post-composer" id="post-composer" style="display:none">
+        <div class="composer-row">
+          <div class="mini-avatar" id="composer-avatar"></div>
+          <div class="composer-fields">
+            <div class="title-row">
+              <input type="text" id="post-title" maxlength="100" placeholder="Título (obrigatório)">
+              <span class="title-count" id="title-count">0/100</span>
+            </div>
+            <textarea id="post-textarea" placeholder="O que você quer compartilhar?"></textarea>
+            <div class="composer-image" id="composer-image" style="display:none">
+              <img id="composer-image-preview" alt="">
+              <button type="button" class="ci-remove" id="composer-image-remove">✕ remover</button>
+            </div>
+          </div>
+        </div>
+        <p class="composer-error" id="composer-error"></p>
+        <div class="composer-foot">
+          <button type="button" class="btn-attach" id="btn-attach" title="Adicionar imagem">
+            <svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg>
+            Imagem
+          </button>
+          <input type="file" id="post-image-file" accept="image/*" hidden>
+          <button class="btn-post" id="btn-publish">Publicar</button>
+        </div>
+      </div>
+
+      <div class="posts-list" id="posts-list"></div>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  {% elif sec == 'contato' %}
+  <section id="contato" class="section reveal">
+    <span class="section-label">{{ n }} — Contato</span>
+    <h2>{{ settings.contact_title }}</h2>
+    <p>{{ settings.contact_text }}</p>
+    <div class="contact-line"><a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></div>
+  </section>
+  <div class="divider"></div>
+  {% endif %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — Meu Site{% endblock %}
+
+{% block content %}
+<article class="project-page" style="--card-accent: {{ project.accent }}">
+
+  <div class="project-hero">
+    <div class="project-top">
+      <a href="{{ url_for('index') }}#projetos" class="back-link">← Voltar aos projetos</a>
+      {% if user and user.isAdmin %}
+      <div class="admin-actions">
+        <a href="{{ url_for('projeto_editar', slug=project.slug) }}" class="btn-outline btn-sm">Editar</a>
+        <form method="POST" action="{{ url_for('projeto_apagar', slug=project.slug) }}"
+              onsubmit="return confirm('Apagar o projeto “{{ project.title }}”? Isso não pode ser desfeito.')">
+          <button type="submit" class="btn-danger btn-sm">Apagar</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    <span class="section-label">Projeto {{ project.num }}</span>
+    <h1 class="project-title">{{ project.title }}</h1>
+    <p class="project-tagline">{{ project.tagline }}</p>
+
+    <div class="project-meta">
+      <div><span class="meta-k">Ano</span><span class="meta-v">{{ project.year }}</span></div>
+      <div><span class="meta-k">Papel</span><span class="meta-v">{{ project.role }}</span></div>
+      <div><span class="meta-k">Stack</span><span class="meta-v">{{ project.tech | join(' · ') }}</span></div>
+    </div>
+  </div>
+
+  {% if project.letters %}
+  <div class="project-banner reveal">
+    <span class="periodic">
+      <span class="pl-main">{{ project.letters[0] }}</span>
+      {% if project.letters|length > 1 %}<span class="pl-sub">{{ project.letters[1:] }}</span>{% endif %}
+    </span>
+  </div>
+  {% endif %}
+
+  <div class="project-body section reveal">
+    <p class="project-lead">{{ project.summary }}</p>
+    {% for para in project.body %}
+    <p>{{ para }}</p>
+    {% endfor %}
+
+    <div class="tech-tags">
+      {% for t in project.tech %}<span class="tag">{{ t }}</span>{% endfor %}
+    </div>
+  </div>
+
+  <!-- navegação entre projetos + volta para a home -->
+  <nav class="project-nav">
+    <a class="pn-item prev" href="{{ url_for('project', slug=prev.slug) }}">
+      <span class="pn-dir">← Anterior</span>
+      <span class="pn-title">{{ prev.title }}</span>
+    </a>
+    <a class="pn-home" href="{{ url_for('index') }}#projetos">Todos os projetos</a>
+    <a class="pn-item next" href="{{ url_for('project', slug=next.slug) }}">
+      <span class="pn-dir">Próximo →</span>
+      <span class="pn-title">{{ next.title }}</span>
+    </a>
+  </nav>
+</article>
+{% endblock %}

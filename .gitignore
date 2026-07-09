@@ -1,0 +1,9 @@
+# segredos — nunca versionar
+.env
+
+# python
+__pycache__/
+*.pyc
+
+# banco local antigo (não é mais usado; dados ficam no Supabase)
+proto.db
