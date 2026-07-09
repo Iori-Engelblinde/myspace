@@ -1,6 +1,9 @@
 # segredos — nunca versionar
 .env
 
+# arquivos locais de ferramentas
+.claude/
+
 # python
 __pycache__/
 *.pyc

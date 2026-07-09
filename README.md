@@ -52,8 +52,12 @@ python app.py          # http://127.0.0.1:5000
 
 As tabelas são criadas automaticamente na primeira execução.
 
-Outras variáveis (opcionais): `SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`,
-`SUPERADMIN_EMAIL`. O `.env` está no `.gitignore` — **nunca** suba ele ao GitHub.
+Variáveis **obrigatórias**: `DATABASE_URL` e `SECRET_KEY`
+(gere com `python -c "import secrets; print(secrets.token_hex(32))"`).
+Variáveis opcionais: `SUPERADMIN_EMAIL` (sem ela o site roda sem admin),
+`SUPABASE_URL`, `SUPABASE_KEY`.
+
+O `.env` está no `.gitignore` — **nunca** suba ele ao GitHub.
 Ao hospedar, defina as mesmas variáveis no ambiente do servidor.
 
 ## Estrutura

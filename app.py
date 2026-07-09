@@ -53,8 +53,14 @@ _load_dotenv(os.path.join(BASE_DIR, ".env"))
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
 app = Flask(__name__)
-# Em produção troque por uma chave secreta fixa vinda de variável de ambiente.
-app.secret_key = os.environ.get("SECRET_KEY", "troque-esta-chave-em-producao")
+# Sem valor padrão de propósito: se faltar, o app falha alto em vez de rodar inseguro.
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError(
+        "SECRET_KEY não definida. Adicione ao .env (local) ou às variáveis "
+        "de ambiente do servidor. Gere uma com: "
+        "python -c \"import secrets; print(secrets.token_hex(32))\""
+    )
 
 # ── Supabase (Auth) — a publishable key é pública por design ──
 SUPABASE_URL = os.environ.get(
@@ -65,7 +71,9 @@ SUPABASE_KEY = os.environ.get(
 )
 
 # Superadmin identificado por e-mail (quem logar com este e-mail vira admin).
-SUPERADMIN_EMAIL = os.environ.get("SUPERADMIN_EMAIL", "kuguumelo@gmail.com").strip().lower()
+# Vem só do ambiente — nada de e-mail pessoal escrito no código público.
+# Se não for definido, o site roda sem nenhum admin.
+SUPERADMIN_EMAIL = (os.environ.get("SUPERADMIN_EMAIL") or "").strip().lower()
 
 # Uploads: só aceitamos URLs públicas do Storage do próprio Supabase.
 STORAGE_PREFIX = f"{SUPABASE_URL}/storage/v1/object/public/"
@@ -325,7 +333,7 @@ def current_user() -> dict | None:
         "displayName": row["display_name"],
         "email": email,
         "avatarUrl": row["avatar_url"] or "",
-        "isAdmin": email.strip().lower() == SUPERADMIN_EMAIL,
+        "isAdmin": bool(SUPERADMIN_EMAIL) and email.strip().lower() == SUPERADMIN_EMAIL,
     }
 
 
